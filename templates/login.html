@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Sign In — FitCoach AI{% endblock %}
+
+{% block content %}
+<div class="auth-page d-flex align-items-center justify-content-center min-vh-100">
+  <div class="auth-card glass-card p-5 w-100" style="max-width:440px;">
+    <div class="text-center mb-4">
+      <i class="fa-solid fa-dumbbell fa-3x text-accent mb-3"></i>
+      <h2 class="fw-bold text-white">Welcome back</h2>
+      <p class="text-muted">Sign in to your FitCoach AI account</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="mb-3">
+        <label class="form-label text-light-muted" for="identifier">Email or Username</label>
+        <div class="input-group">
+          <span class="input-group-text bg-dark-input border-dark-input text-muted">
+            <i class="fa-solid fa-user"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control dark-input"
+            id="identifier"
+            name="identifier"
+            placeholder="you@example.com"
+            required
+            autocomplete="username"
+          />
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label text-light-muted" for="password">Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-dark-input border-dark-input text-muted">
+            <i class="fa-solid fa-lock"></i>
+          </span>
+          <input
+            type="password"
+            class="form-control dark-input"
+            id="password"
+            name="password"
+            placeholder="••••••••"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+      </div>
+
+      <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="remember" name="remember" />
+          <label class="form-check-label text-muted small" for="remember">Remember me</label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-accent w-100 py-2 fw-semibold">
+        <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+      </button>
+    </form>
+
+    <div class="text-center mt-4">
+      <span class="text-muted small">Don't have an account?</span>
+      <a href="{{ url_for('auth.register') }}" class="text-accent ms-1 small fw-semibold">Create one free</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

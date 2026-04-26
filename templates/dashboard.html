@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FitCoach AI{% endblock %}
+
+{% block content %}
+<div class="page-wrapper pt-5 mt-4 pb-5">
+  <div class="container">
+
+    <!-- Welcome banner -->
+    <div class="welcome-banner glass-card p-4 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h3 class="fw-bold text-white mb-1">Hey, {{ current_user.username }}! 👋</h3>
+        <p class="text-muted mb-0">
+          Goal: <span class="text-accent fw-semibold">{{ (profile.fitness_goal or 'Not set').replace('_', ' ').title() }}</span>
+          &nbsp;·&nbsp; Activity: <span class="text-cyan fw-semibold">{{ (profile.activity_level or '').replace('_', ' ').title() }}</span>
+        </p>
+      </div>
+      <a href="{{ url_for('main.chat') }}" class="btn btn-accent btn-lg">
+        <i class="fa-solid fa-robot me-2"></i>Chat with Coach
+      </a>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row g-3 mb-4">
+      {% set stats = [
+        ("fa-weight-scale","text-cyan","Current Weight", (profile.weight|string + " kg") if profile.weight else "—"),
+        ("fa-ruler-vertical","text-green","Height", (profile.height|string + " cm") if profile.height else "—"),
+        ("fa-chart-pie","text-orange","BMI", (profile.bmi|string + " (" + profile.bmi_category + ")") if profile.bmi else "—"),
+        ("fa-fire","text-accent","Daily Calories (TDEE)", (profile.tdee|string + " kcal") if profile.tdee else "—"),
+        ("fa-bullseye","text-purple","Target Weight", (profile.target_weight|string + " kg") if profile.target_weight else "Not set"),
+        ("fa-calendar-days","text-red","Member Since", current_user.created_at.strftime('%b %Y')),
+      ] %}
+      {% for icon, color, label, value in stats %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-widget glass-card p-3 h-100 text-center">
+          <i class="fa-solid {{ icon }} {{ color }} fa-lg mb-2"></i>
+          <div class="stat-widget-value fw-bold text-white">{{ value }}</div>
+          <div class="stat-widget-label text-muted small">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Quick actions + recent history -->
+    <div class="row g-4">
+      <!-- Quick actions -->
+      <div class="col-lg-4">
+        <div class="glass-card p-4 h-100">
+          <h5 class="fw-semibold text-white mb-3"><i class="fa-solid fa-bolt me-2 text-accent"></i>Quick Actions</h5>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('main.chat') }}" class="btn btn-outline-accent text-start">
+              <i class="fa-solid fa-comments me-2"></i>Ask the AI Coach
+            </a>
+            <a href="{{ url_for('main.chat') }}" class="btn btn-outline-cyan text-start">
+              <i class="fa-solid fa-camera me-2"></i>Analyse a Food Photo
+            </a>
+            <a href="{{ url_for('main.chat') }}" class="btn btn-outline-orange text-start">
+              <i class="fa-solid fa-dumbbell me-2"></i>Get Workout Plan
+            </a>
+            <a href="{{ url_for('main.chat') }}" class="btn btn-outline-green text-start">
+              <i class="fa-solid fa-apple-whole me-2"></i>Get Meal Plan
+            </a>
+            <a href="{{ url_for('main.profile') }}" class="btn btn-outline-light text-start">
+              <i class="fa-solid fa-user-pen me-2"></i>Update Profile
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent conversations -->
+      <div class="col-lg-8">
+        <div class="glass-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold text-white mb-0"><i class="fa-solid fa-clock-rotate-left me-2 text-cyan"></i>Recent Conversations</h5>
+            <a href="{{ url_for('main.chat') }}" class="btn btn-link text-accent p-0 small">View all →</a>
+          </div>
+          {% if recent_messages %}
+            <div class="recent-messages-list">
+              {% for msg in recent_messages %}
+              <div class="recent-msg-item p-3 rounded-3 mb-2">
+                <div class="d-flex align-items-start gap-3">
+                  <div class="msg-avatar user-avatar"><i class="fa-solid fa-user"></i></div>
+                  <div class="flex-grow-1 min-w-0">
+                    <p class="text-white mb-1 small fw-medium text-truncate">{{ msg.user_message }}</p>
+                    <p class="text-muted mb-0 small text-truncate">🤖 {{ msg.ai_response[:120] }}…</p>
+                    <span class="text-muted" style="font-size:0.7rem;">{{ msg.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-5">
+              <i class="fa-regular fa-comments fa-3x text-muted mb-3"></i>
+              <p class="text-muted">No conversations yet.</p>
+              <a href="{{ url_for('main.chat') }}" class="btn btn-accent btn-sm">Start chatting →</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

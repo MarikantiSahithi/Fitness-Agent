@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Create Account — FitCoach AI{% endblock %}
+
+{% block content %}
+<div class="auth-page d-flex align-items-center justify-content-center min-vh-100">
+  <div class="auth-card glass-card p-5 w-100" style="max-width:460px;">
+    <div class="text-center mb-4">
+      <i class="fa-solid fa-rocket fa-3x text-accent mb-3"></i>
+      <h2 class="fw-bold text-white">Start your journey</h2>
+      <p class="text-muted">Create your free FitCoach AI account</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="mb-3">
+        <label class="form-label text-light-muted" for="username">Username</label>
+        <div class="input-group">
+          <span class="input-group-text bg-dark-input border-dark-input text-muted">
+            <i class="fa-solid fa-at"></i>
+          </span>
+          <input type="text" class="form-control dark-input" id="username" name="username"
+                 placeholder="fitathlete123" required minlength="3" autocomplete="username" />
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label text-light-muted" for="email">Email</label>
+        <div class="input-group">
+          <span class="input-group-text bg-dark-input border-dark-input text-muted">
+            <i class="fa-solid fa-envelope"></i>
+          </span>
+          <input type="email" class="form-control dark-input" id="email" name="email"
+                 placeholder="you@example.com" required autocomplete="email" />
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label text-light-muted" for="password">Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-dark-input border-dark-input text-muted">
+            <i class="fa-solid fa-lock"></i>
+          </span>
+          <input type="password" class="form-control dark-input" id="password" name="password"
+                 placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password" />
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label text-light-muted" for="confirm_password">Confirm Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-dark-input border-dark-input text-muted">
+            <i class="fa-solid fa-shield-halved"></i>
+          </span>
+          <input type="password" class="form-control dark-input" id="confirm_password" name="confirm_password"
+                 placeholder="Repeat password" required autocomplete="new-password" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-accent w-100 py-2 fw-semibold">
+        <i class="fa-solid fa-user-plus me-2"></i>Create Account
+      </button>
+    </form>
+
+    <div class="text-center mt-4">
+      <span class="text-muted small">Already have an account?</span>
+      <a href="{{ url_for('auth.login') }}" class="text-accent ms-1 small fw-semibold">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

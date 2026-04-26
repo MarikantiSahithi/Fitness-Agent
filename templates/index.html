@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}FitCoach AI — Your Personal AI Fitness Coach{% endblock %}
+
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section d-flex align-items-center">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge bg-accent-subtle text-accent mb-3 px-3 py-2 rounded-pill">
+          <i class="fa-solid fa-sparkles me-1"></i>Powered by AI + Ollama
+        </span>
+        <h1 class="display-3 fw-bold text-white lh-sm mb-4">
+          Your Personal<br/><span class="text-gradient">AI Fitness Coach</span>
+        </h1>
+        <p class="lead text-muted mb-5">
+          Get personalised workout plans, nutrition advice, food analysis from photos,
+          and curated YouTube tutorials — all driven by a LangGraph AI agent tuned to <em>your</em> body and goals.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-accent btn-lg px-5">
+            <i class="fa-solid fa-rocket me-2"></i>Start Free
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-5">
+            Sign In
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center d-none d-lg-block">
+        <div class="hero-stats-grid">
+          <div class="stat-card glass-card">
+            <i class="fa-solid fa-fire stat-icon text-orange"></i>
+            <div class="stat-value">TDEE</div>
+            <div class="stat-label">Caloric calculation</div>
+          </div>
+          <div class="stat-card glass-card">
+            <i class="fa-solid fa-camera stat-icon text-cyan"></i>
+            <div class="stat-value">Vision AI</div>
+            <div class="stat-label">Food image analysis</div>
+          </div>
+          <div class="stat-card glass-card">
+            <i class="fa-brands fa-youtube stat-icon text-red"></i>
+            <div class="stat-value">YouTube</div>
+            <div class="stat-label">Curated video guides</div>
+          </div>
+          <div class="stat-card glass-card">
+            <i class="fa-solid fa-brain stat-icon text-purple"></i>
+            <div class="stat-value">LangGraph</div>
+            <div class="stat-label">AI agent reasoning</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section py-6">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="display-6 fw-bold text-white">Everything you need to transform your body</h2>
+      <p class="text-muted">One AI that understands <em>you</em></p>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ("fa-user-check","Personalised Profile","Enter your age, gender, height, weight, activity level, and goals. The AI tailors every response to your unique data.","text-cyan"),
+        ("fa-camera-retro","Food Image Analysis","Upload a photo of your meal and receive instant calorie counts, macro breakdowns, and healthiness ratings.","text-green"),
+        ("fa-chart-line","Smart Goal Tracking","Whether you want to lose fat, gain muscle, or improve overall fitness — the AI adapts your plan as you progress.","text-accent"),
+        ("fa-dumbbell","Workout Plans","Receive detailed, progressive workout routines with exercises, sets, reps, and form tips tailored to your level.","text-orange"),
+        ("fa-apple-whole","Nutrition Guidance","Get meal plans, recipe ideas, macro targets, and supplement advice that match your dietary restrictions.","text-purple"),
+        ("fa-brands fa-youtube","YouTube Tutorials","Every AI response comes with hand-picked YouTube videos so you can see exactly how to perform exercises.","text-red"),
+      ] %}
+      {% for icon, title, desc, color in features %}
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card glass-card h-100 p-4">
+          <div class="feature-icon-wrap mb-3">
+            <i class="fa-solid {{ icon }} {{ color }} fa-2x"></i>
+          </div>
+          <h5 class="fw-semibold text-white mb-2">{{ title }}</h5>
+          <p class="text-muted mb-0 small">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section py-6 text-center">
+  <div class="container">
+    <div class="cta-card glass-card mx-auto p-5" style="max-width:700px;">
+      <i class="fa-solid fa-trophy fa-3x text-accent mb-3"></i>
+      <h2 class="fw-bold text-white mb-3">Ready to start your fitness journey?</h2>
+      <p class="text-muted mb-4">Join thousands of users getting AI-powered fitness coaching, completely personalised to their body and goals.</p>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-accent btn-lg px-6">
+        <i class="fa-solid fa-bolt me-2"></i>Create Free Account
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

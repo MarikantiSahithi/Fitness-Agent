@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}AI Coach — FitCoach AI{% endblock %}
+
+{% block main_class %}chat-layout{% endblock %}
+
+{% block content %}
+<div class="chat-wrapper">
+  <!-- Sidebar -->
+  <aside class="chat-sidebar glass-card">
+    <div class="sidebar-header p-3 border-bottom-dark">
+      <div class="d-flex align-items-center gap-3">
+        <div class="user-avatar-lg">
+          <i class="fa-solid fa-user-circle fa-2x text-accent"></i>
+        </div>
+        <div>
+          <div class="fw-semibold text-white">{{ current_user.username }}</div>
+          <div class="text-muted small">{{ (profile.fitness_goal or 'No goal').replace('_',' ').title() }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-stats p-3">
+      <div class="sidebar-stat-row">
+        <span class="text-muted small">BMI</span>
+        <span class="text-white fw-semibold small">
+          {{ profile.bmi if profile.bmi else '—' }}
+          {% if profile.bmi_category %}<span class="text-muted">({{ profile.bmi_category }})</span>{% endif %}
+        </span>
+      </div>
+      <div class="sidebar-stat-row">
+        <span class="text-muted small">Weight</span>
+        <span class="text-white fw-semibold small">{{ profile.weight }} kg</span>
+      </div>
+      <div class="sidebar-stat-row">
+        <span class="text-muted small">Target</span>
+        <span class="text-white fw-semibold small">{{ profile.target_weight ~ ' kg' if profile.target_weight else '—' }}</span>
+      </div>
+      <div class="sidebar-stat-row">
+        <span class="text-muted small">Daily Kcal</span>
+        <span class="text-accent fw-semibold small">{{ profile.tdee if profile.tdee else '—' }}</span>
+      </div>
+    </div>
+
+    <div class="p-3 border-top-dark">
+      <p class="text-muted small mb-2 fw-semibold">Suggested topics</p>
+      <div class="d-flex flex-column gap-1">
+        {% set suggestions = [
+          "Give me a weekly workout plan",
+          "What should I eat today?",
+          "How can I lose fat faster?",
+          "Best exercises for beginners",
+          "Create a high-protein meal plan",
+          "How much water should I drink?",
+        ] %}
+        {% for s in suggestions %}
+        <button class="btn btn-suggestion text-start small" onclick="insertSuggestion(this)" data-text="{{ s }}">
+          {{ s }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="p-3 border-top-dark mt-auto">
+      <button class="btn btn-outline-danger btn-sm w-100" id="clearHistoryBtn">
+        <i class="fa-solid fa-trash me-1"></i>Clear Chat
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main chat area -->
+  <div class="chat-main d-flex flex-column">
+    <!-- Chat header -->
+    <div class="chat-header glass-card p-3 d-flex align-items-center gap-3">
+      <div class="ai-avatar-sm">
+        <i class="fa-solid fa-robot text-accent"></i>
+      </div>
+      <div>
+        <div class="fw-semibold text-white">FitCoach AI</div>
+        <div class="text-muted small d-flex align-items-center gap-1">
+          <span class="status-dot bg-success"></span>
+          Powered by Ollama · LangGraph
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages flex-grow-1 p-3 p-md-4" id="chatMessages">
+
+      <!-- Welcome message (shown only if no history) -->
+      {% if not history %}
+      <div class="ai-message-wrap" id="welcomeMsg">
+        <div class="ai-avatar"><i class="fa-solid fa-robot"></i></div>
+        <div class="message-bubble ai-bubble">
+          <div class="message-content">
+            <p>👋 Hey <strong>{{ current_user.username }}</strong>! I'm <strong>FitCoach AI</strong>, your personal trainer and nutritionist.</p>
+            <p>Based on your profile, here's what I know about you:</p>
+            <ul>
+              <li><strong>Goal:</strong> {{ (profile.fitness_goal or 'Not set').replace('_',' ').title() }}</li>
+              <li><strong>BMI:</strong> {{ profile.bmi if profile.bmi else '?' }} ({{ profile.bmi_category }})</li>
+              <li><strong>Daily caloric need:</strong> {{ profile.tdee if profile.tdee else '?' }} kcal</li>
+            </ul>
+            <p>Ask me anything — workouts, nutrition, food analysis from photos, or general advice. Let's get started! 💪</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Existing history -->
+      {% for msg in history %}
+        <!-- User message -->
+        <div class="user-message-wrap">
+          <div class="message-bubble user-bubble">
+            {% if msg.image_path %}
+            <img src="/static/{{ msg.image_path }}" class="chat-food-img mb-2" alt="Uploaded food" />
+            {% endif %}
+            <div class="message-content">{{ msg.user_message }}</div>
+          </div>
+          <div class="user-avatar-sm"><i class="fa-solid fa-user"></i></div>
+        </div>
+        <!-- AI reply -->
+        <div class="ai-message-wrap">
+          <div class="ai-avatar"><i class="fa-solid fa-robot"></i></div>
+          <div class="message-bubble ai-bubble">
+            <div class="message-content markdown-body" data-raw="{{ msg.ai_response | e }}"></div>
+            {% if msg.videos %}
+            <div class="videos-section mt-3">
+              <div class="videos-label"><i class="fa-brands fa-youtube text-red me-1"></i>Recommended Videos</div>
+              <div class="video-cards-row">
+                {% for v in msg.videos %}
+                <a href="{{ v.url }}" target="_blank" rel="noopener noreferrer" class="video-card">
+                  <div class="video-thumb-wrap">
+                    <img src="{{ v.thumbnail }}" alt="{{ v.title }}" class="video-thumb" loading="lazy"
+                         onerror="this.src='https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'" />
+                    <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
+                    <span class="video-duration">{{ v.duration }}</span>
+                  </div>
+                  <div class="video-info">
+                    <div class="video-title">{{ v.title }}</div>
+                    <div class="video-channel"><i class="fa-solid fa-circle-play me-1"></i>{{ v.channel }}</div>
+                  </div>
+                </a>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+            <div class="message-time">{{ msg.created_at.strftime('%H:%M') }}</div>
+          </div>
+        </div>
+      {% endfor %}
+
+      <!-- Typing indicator (hidden by default) -->
+      <div class="ai-message-wrap d-none" id="typingIndicator">
+        <div class="ai-avatar"><i class="fa-solid fa-robot"></i></div>
+        <div class="message-bubble ai-bubble typing-bubble">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image preview bar (hidden by default) -->
+    <div id="imagePreviewBar" class="image-preview-bar d-none px-4 py-2">
+      <div class="d-flex align-items-center gap-3">
+        <img id="previewThumb" src="" class="preview-thumb" alt="preview" />
+        <div>
+          <div class="text-white small fw-semibold" id="previewFileName"></div>
+          <div class="text-muted small">Will be analysed by AI vision model</div>
+        </div>
+        <button class="btn btn-sm btn-outline-danger ms-auto" id="removeImageBtn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="chat-input-area p-3 p-md-4">
+      <form id="chatForm" class="d-flex gap-2 align-items-end">
+        <!-- File upload -->
+        <div class="upload-btn-wrap">
+          <label class="btn btn-ghost-icon" for="foodImageInput" title="Upload food photo">
+            <i class="fa-solid fa-camera"></i>
+          </label>
+          <input type="file" id="foodImageInput" accept="image/*" class="d-none" />
+        </div>
+
+        <!-- Text input -->
+        <div class="flex-grow-1">
+          <textarea
+            id="messageInput"
+            class="form-control dark-input chat-textarea"
+            placeholder="Ask about workouts, nutrition, diet plans…"
+            rows="1"
+            maxlength="2000"
+          ></textarea>
+        </div>
+
+        <!-- Send button -->
+        <button type="submit" class="btn btn-accent btn-send" id="sendBtn" title="Send">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+      <p class="text-muted small mt-2 mb-0 text-center">
+        <i class="fa-solid fa-circle-info me-1"></i>
+        AI advice is for informational purposes. Consult a healthcare professional for medical decisions.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Expose profile data to app.js
+  window.FITCOACH = {
+    apiChatUrl: "{{ url_for('main.api_chat') }}",
+    apiUploadUrl: "{{ url_for('main.upload_food') }}",
+    clearHistoryUrl: "{{ url_for('main.clear_history') }}",
+  };
+</script>
+{% endblock %}
